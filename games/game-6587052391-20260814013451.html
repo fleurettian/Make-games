@@ -1,0 +1,718 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Словесная игра для Камилы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFE5B4 0%, #FFD9A8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 30px;
+            padding: 30px 20px;
+            box-shadow: 0 20px 60px rgba(255, 140, 0, 0.2);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .greeting {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF8C00;
+        }
+
+        .sound-toggle {
+            background: #FF8C00;
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sound-toggle:hover {
+            background: #E67E00;
+            transform: scale(1.1);
+        }
+
+        .sound-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-text {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF8C00, #FFD700);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .game-area {
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .word-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FF8C00;
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #FFF5E6;
+            border-radius: 20px;
+            border: 3px solid #FFD9A8;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .options.three-cols {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .option {
+            background: #F0F8FF;
+            border: 3px solid #87CEEB;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #0066CC;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(135, 206, 235, 0.4);
+            background: #E0F2FE;
+        }
+
+        .option:active {
+            transform: translateY(-2px);
+        }
+
+        .option.correct {
+            background: #C8E6C9;
+            border-color: #66BB6A;
+            color: #2E7D32;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.incorrect {
+            background: #FFCDD2;
+            border-color: #EF5350;
+            color: #C62828;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes correctPulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-10px);
+            }
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .match-pairs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .word-card {
+            background: #FFF5E6;
+            border: 3px solid #FF8C00;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: move;
+            transition: all 0.3s ease;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .word-card.dragging {
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+
+        .drop-zone {
+            background: #F0F8FF;
+            border: 3px dashed #87CEEB;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.drag-over {
+            background: #E0F2FE;
+            border-color: #0066CC;
+            transform: scale(1.02);
+        }
+
+        .drop-zone.matched {
+            background: #C8E6C9;
+            border-color: #66BB6A;
+            border-style: solid;
+            color: #2E7D32;
+            font-weight: 600;
+        }
+
+        .finish-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .finish-screen.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .score-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FF8C00;
+            margin-bottom: 20px;
+        }
+
+        .completion-message {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .celebration-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: bounce 0.6s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-30px);
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            animation: fall 3s ease-in forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .next-button {
+            background: #66BB6A;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .next-button:hover {
+            background: #558B2F;
+            transform: translateY(-3px);
+        }
+
+        .next-button:active {
+            transform: translateY(-1px);
+        }
+
+        .next-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback-message {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2E7D32;
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 30px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .matching-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .matching-row.completed {
+            opacity: 0.6;
+        }
+
+        .arrow {
+            font-size: 28px;
+            color: #FF8C00;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 15px;
+                border-radius: 20px;
+            }
+
+            .greeting {
+                font-size: 20px;
+            }
+
+            .word-display {
+                font-size: 36px;
+            }
+
+            .option {
+                font-size: 16px;
+                padding: 15px;
+                min-height: 70px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+
+            .options {
+                gap: 12px;
+            }
+
+            .match-pairs {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .matching-row {
+                grid-template-columns: 1fr;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="greeting">👋 Привет, Камила!</div>
+            <button class="sound-toggle" id="soundToggle" title="Звук">🔊</button>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">Раунд 1 из 10</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 10%;"></div>
+            </div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <!-- Игровой контент генерируется здесь -->
+        </div>
+
+        <div class="finish-screen" id="finishScreen">
+            <div class="celebration-emoji" id="emoji">🎉</div>
+            <div class="completion-message">Отлично, Камила!</div>
+            <div class="score-display" id="scoreDisplay">Твой результат: 10/10</div>
+            <p style="font-size: 20px; color: #666; margin-bottom: 30px;">Ты отлично знаешь части речи!</p>
+        </div>
+    </div>
+
+    <script>
+        // Звуковая система
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioContext = new AudioContext();
+        let soundEnabled = true;
+
+        function playSound(frequency, duration, isCorrect = true) {
+            if (!soundEnabled) return;
+
+            const now = audioContext.currentTime;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+
+            if (isCorrect) {
+                // Восходящие две ноты
+                osc.frequency.setValueAtTime(frequency, now);
+                osc.frequency.linearRampToValueAtTime(frequency * 1.5, now + duration / 2);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+            } else {
+                // Низкий мягкий тон
+                osc.frequency.setValueAtTime(frequency * 0.6, now);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+            }
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            this.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        // Конфетти
+        function createConfetti() {
+            const colors = ['#FF8C00', '#FFD700', '#66BB6A', '#87CEEB', '#FFB6C1'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = ['🌟', '⭐', '✨', '🎈', '🎉'][Math.floor(Math.random() * 5)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-20px';
+                confetti.style.fontSize = Math.random() * 20 + 20 + 'px';
+                confetti.style.opacity = Math.random() * 0.7 + 0.3;
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3500);
+            }
+        }
+
+        // Данные для игры
+        const gameData = [
+            // Раунд 1: Выбери имя существительное
+            {
+                type: 'select',
+                question: 'Выбери слово, которое обозначает ПРЕДМЕТ или ЖИВОЕ СУЩЕСТВО (Имя существительное)',
+                options: [
+                    { text: 'кот', correct: true },
+                    { text: 'быстро', correct: false },
+                    { text: 'красивый', correct: false },
+                    { text: 'летает', correct: false }
+                ]
+            },
+            // Раунд 2: Выбери имя прилагательное
+            {
+                type: 'select',
+                question: 'Выбери слово, которое обозначает ПРИЗНАК или КАЧЕСТВО (Имя прилагательное)',
+                options: [
+                    { text: 'большой', correct: true },
+                    { text: 'ребёнок', correct: false },
+                    { text: 'прыгает', correct: false },
+                    { text: 'утро', correct: false }
+                ]
+            },
+            // Раунд 3: Выбери глагол
+            {
+                type: 'select',
+                question: 'Выбери слово, которое обозначает ДЕЙСТВИЕ (Глагол)',
+                options: [
+                    { text: 'поёт', correct: true },
+                    { text: 'синий', correct: false },
+                    { text: 'цветок', correct: false },
+                    { text: 'медленно', correct: false }
+                ]
+            },
+            // Раунд 4: Род существительного (женский)
+            {
+                type: 'select',
+                question: 'Выбери существительное ЖЕНСКОГО рода (ОНА):',
+                options: [
+                    { text: 'луна', correct: true },
+                    { text: 'стол', correct: false },
+                    { text: 'окно', correct: false },
+                    { text: 'ключ', correct: false }
+                ]
+            },
+            // Раунд 5: Род существительного (мужской)
+            {
+                type: 'select',
+                question: 'Выбери существительное МУЖСКОГО рода (ОН):',
+                options: [
+                    { text: 'снег', correct: true },
+                    { text: 'рука', correct: false },
+                    { text: 'платье', correct: false },
+                    { text: 'книга', correct: false }
+                ]
+            },
+            // Раунд 6: Род существительного (средний)
+            {
+                type: 'select',
+                question: 'Выбери существительное СРЕДНЕГО рода (ОНО):',
+                options: [
+                    { text: 'солнце', correct: true },
+                    { text: 'кот', correct: false },
+                    { text: 'река', correct: false },
+                    { text: 'дождь', correct: false }
+                ]
+            },
+            // Раунд 7: Число единственное
+            {
+                type: 'select',
+                question: 'Выбери слово в ЕДИНСТВЕННОМ числе (один предмет):',
+                options: [
+                    { text: 'ёлка', correct: true },
+                    { text: 'ёлки', correct: false },
+                    { text: 'деревья', correct: false },
+                    { text: 'облака', correct: false }
+                ]
+            },
+            // Раунд 8: Число множественное
+            {
+                type: 'select',
+                question: 'Выбери слово во МНОЖЕСТВЕННОМ числе (много предметов):',
+                options: [
+                    { text: 'цветы', correct: true },
+                    { text: 'цветок', correct: false },
+                    { text: 'звезда', correct: false },
+                    { text: 'бабочка', correct: false }
+                ]
+            },
+            // Раунд 9: Согласование по роду и числу
+            {
+                type: 'select',
+                question: 'Выбери правильное согласование прилагательного с существительным:',
+                options: [
+                    { text: 'красивая кошка', correct: true },
+                    { text: 'красивый кошка', correct: false },
+                    { text: 'красивое кошка', correct: false },
+                    { text: 'красивые кошка', correct: false }
+                ]
+            },
+            // Раунд 10: Согласование по роду и числу (множественное)
+            {
+                type: 'select',
+                question: 'Выбери правильное согласование прилагательного с существительным:',
+                options: [
+                    { text: 'весёлые ребята', correct: true },
+                    { text: 'весёлый ребята', correct: false },
+                    { text: 'весёлая ребята', correct: false },
+                    { text: 'весёлое ребята', correct: false }
+                ]
+            }
+        ];
+
+        let currentRound = 0;
+        let correctAnswers = 0;
+
+        function updateProgress() {
+            const total = gameData.length;
+            const percentage = ((currentRound + 1) / total) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `Раунд ${currentRound + 1} из ${total}`;
+        }
+
+        function renderQuestion() {
+            const data = gameData[currentRound];
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = '';
+
+            const question = document.createElement('div');
+            question.className = 'question';
+            question.textContent = data.question;
+            gameArea.appendChild(question);
+
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = `options ${data.options.length === 3 ? 'three-cols' : ''}`;
+            gameArea.appendChild(optionsContainer);
+
+            data.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.textContent = option.text;
+                btn.onclick = () => selectAnswer(btn, option.correct);
+                optionsContainer.appendChild(btn);
+            });
+
+            updateProgress();
+        }
+
+        function selectAnswer(element, isCorrect) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                playSound(400, 0.2, true);
+                correctAnswers++;
+                setTimeout(nextRound, 1000);
+            } else {
+                element.classList.add('incorrect');
+                playSound(200, 0.2, false);
+                // Показываем правильный ответ
+                options.forEach(opt => {
+                    if (opt.textContent === document.querySelector('.option').parentElement.querySelector('[style*="background"]')?.textContent || 
+                        (opt !== element && opt.textContent.includes(gameData[currentRound].options.find(o => o.correct)?.text))) {
+                        setTimeout(() => {
+                            if (gameData[currentRound].options.find(o => o.text === opt.textContent && o.correct)) {
+                                opt.classList.add('correct');
+                            }
+                        }, 400);
+                    }
+                });
+                setTimeout(nextRound, 1500);
+            }
+        }
+
+        function nextRound() {
+            currentRound++;
+            if (currentRound >= gameData.length) {
+                finishGame();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function finishGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('finishScreen').classList.add('show');
+            document.getElementById('scoreDisplay').textContent = `Твой результат: ${correctAnswers}/${gameData.length}`;
+            
+            createConfetti();
+            playSound(400, 0.3, true);
+            setTimeout(() => playSound(500, 0.3, true), 150);
+            setTimeout(() => playSound(600, 0.3, true), 300);
+        }
+
+        // Начинаем игру
+        renderQuestion();
+    </script>
+</body>
+</html>
+```
