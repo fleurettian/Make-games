@@ -1,0 +1,784 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Части речи - Игра для Камилы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Trebuchet MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #FFE5B4 0%, #FFD89B 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 25px;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .title {
+            color: #FF6B9D;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .sound-btn {
+            background: linear-gradient(135deg, #FFB6C1, #FF69B4);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.3);
+        }
+
+        .sound-btn:active {
+            transform: scale(0.95);
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #FF6B9D;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #FFE5B4;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FF6B9D, #FFB6C1);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .content {
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .game-area {
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        .question {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-text {
+            color: #333;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .word-display {
+            background: linear-gradient(135deg, #FFF5E1, #FFE5B4);
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #FF6B9D;
+            border: 3px solid #FFB6C1;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #A8E6CF, #56AB91);
+            border: 3px solid #56AB91;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(86, 171, 145, 0.3);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 8px rgba(86, 171, 145, 0.3);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(86, 171, 145, 0.4);
+        }
+
+        .option-btn.correct {
+            animation: correctAnswer 0.6s ease;
+            background: linear-gradient(135deg, #FFD93D, #FFC93C);
+            border-color: #FFB500;
+        }
+
+        .option-btn.incorrect {
+            animation: shake 0.5s ease;
+            background: linear-gradient(135deg, #FF6B6B, #FF5252);
+            border-color: #FF0000;
+        }
+
+        @keyframes correctAnswer {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-10px);
+            }
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .match-item {
+            background: linear-gradient(135deg, #FFE5B4, #FFD89B);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #FF6B9D;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            cursor: grab;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .match-item:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .match-item.dragging {
+            opacity: 0.7;
+        }
+
+        .match-target {
+            background: linear-gradient(135deg, #E0F4FF, #D0E8FF);
+            padding: 15px;
+            border-radius: 12px;
+            border: 3px dashed #56AB91;
+            font-size: 16px;
+            font-weight: bold;
+            color: #56AB91;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .match-target.drag-over {
+            background: linear-gradient(135deg, #C0E8FF, #B0D8FF);
+            border-color: #FF6B9D;
+            box-shadow: 0 0 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .match-target.filled {
+            background: linear-gradient(135deg, #FFE5E5, #FFD0D0);
+            border: 3px solid #FFB6C1;
+            color: #333;
+        }
+
+        .emoji {
+            font-size: 40px;
+            margin-right: 10px;
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            font-size: 30px;
+        }
+
+        .results-screen {
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        .results-title {
+            font-size: 32px;
+            color: #FF6B9D;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .results-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .results-score {
+            font-size: 48px;
+            color: #FF6B9D;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .results-text {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #FF6B9D, #FFB6C1);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .restart-btn:active {
+            transform: scale(0.95);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .star {
+            position: fixed;
+            font-size: 30px;
+            pointer-events: none;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+                border-radius: 20px;
+            }
+
+            .title {
+                font-size: 20px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .word-display {
+                font-size: 28px;
+            }
+
+            .option-btn {
+                font-size: 16px;
+                padding: 15px;
+                min-height: 80px;
+            }
+
+            .progress-text {
+                font-size: 14px;
+            }
+
+            .results-score {
+                font-size: 40px;
+            }
+
+            .results-title {
+                font-size: 28px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .feedback-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF6B9D;
+            z-index: 1000;
+            animation: fadeInOut 1.5s ease forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🎓 Части речи</div>
+            <button class="sound-btn" id="soundToggle">🔊</button>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">Раунд 1 из 10</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="game-area" id="gameArea"></div>
+        </div>
+    </div>
+
+    <script>
+        // Audio context for sound generation
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let soundEnabled = true;
+
+        // Sound functions
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            
+            const now = audioContext.currentTime;
+            const notes = [523.25, 659.25, 783.99]; // C, E, G
+            
+            notes.forEach((freq, idx) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                
+                gain.gain.setValueAtTime(0.3, now + idx * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.15);
+                
+                osc.start(now + idx * 0.1);
+                osc.stop(now + idx * 0.1 + 0.15);
+            });
+        }
+
+        function playIncorrectSound() {
+            if (!soundEnabled) return;
+            
+            const now = audioContext.currentTime;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            
+            osc.frequency.setValueAtTime(200, now);
+            osc.frequency.exponentialRampToValueAtTime(100, now + 0.2);
+            osc.type = 'sine';
+            
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+            
+            osc.start(now);
+            osc.stop(now + 0.2);
+        }
+
+        // Sound toggle
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            this.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        // Game data
+        const gameData = [
+            {
+                type: 'classify',
+                word: 'кошка',
+                question: 'Какая это часть речи?',
+                options: [
+                    { text: 'Существительное 🏷️', correct: true },
+                    { text: 'Прилагательное 🎨', correct: false },
+                    { text: 'Глагол ⚡', correct: false }
+                ]
+            },
+            {
+                type: 'classify',
+                word: 'бежит',
+                question: 'Какая это часть речи?',
+                options: [
+                    { text: 'Существительное 🏷️', correct: false },
+                    { text: 'Прилагательное 🎨', correct: false },
+                    { text: 'Глагол ⚡', correct: true }
+                ]
+            },
+            {
+                type: 'classify',
+                word: 'красивый',
+                question: 'Какая это часть речи?',
+                options: [
+                    { text: 'Существительное 🏷️', correct: false },
+                    { text: 'Прилагательное 🎨', correct: true },
+                    { text: 'Глагол ⚡', correct: false }
+                ]
+            },
+            {
+                type: 'gender',
+                word: 'большой',
+                gender: 'masculine',
+                question: 'Какой род слова?',
+                options: [
+                    { text: 'Мужской 👨', correct: true },
+                    { text: 'Женский 👩', correct: false },
+                    { text: 'Средний 💫', correct: false }
+                ]
+            },
+            {
+                type: 'classify',
+                word: 'прыгает',
+                question: 'Какая это часть речи?',
+                options: [
+                    { text: 'Существительное 🏷️', correct: false },
+                    { text: 'Прилагательное 🎨', correct: false },
+                    { text: 'Глагол ⚡', correct: true }
+                ]
+            },
+            {
+                type: 'gender',
+                word: 'красная',
+                gender: 'feminine',
+                question: 'Какой род слова?',
+                options: [
+                    { text: 'Мужской 👨', correct: false },
+                    { text: 'Женский 👩', correct: true },
+                    { text: 'Средний 💫', correct: false }
+                ]
+            },
+            {
+                type: 'number',
+                word: 'книга',
+                number: 'singular',
+                question: 'Какое число слова?',
+                options: [
+                    { text: 'Единственное 1️⃣', correct: true },
+                    { text: 'Множественное 2️⃣', correct: false }
+                ]
+            },
+            {
+                type: 'classify',
+                word: 'собака',
+                question: 'Какая это часть речи?',
+                options: [
+                    { text: 'Существительное 🏷️', correct: true },
+                    { text: 'Прилагательное 🎨', correct: false },
+                    { text: 'Глагол ⚡', correct: false }
+                ]
+            },
+            {
+                type: 'number',
+                word: 'цветы',
+                number: 'plural',
+                question: 'Какое число слова?',
+                options: [
+                    { text: 'Единственное 1️⃣', correct: false },
+                    { text: 'Множественное 2️⃣', correct: true }
+                ]
+            },
+            {
+                type: 'gender',
+                word: 'синее',
+                gender: 'neuter',
+                question: 'Какой род слова?',
+                options: [
+                    { text: 'Мужской 👨', correct: false },
+                    { text: 'Женский 👩', correct: false },
+                    { text: 'Средний 💫', correct: true }
+                ]
+            }
+        ];
+
+        let currentRound = 0;
+        let correctAnswers = 0;
+        let gameEnded = false;
+
+        function createConfetti() {
+            const emojis = ['🎉', '⭐', '🌟', '✨', '🎊', '💫', '🎈'];
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-30px';
+                confetti.style.animation = `fall ${2 + Math.random() * 1}s linear forwards`;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function showFeedback(message) {
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback-message';
+            feedback.textContent = message;
+            document.querySelector('.content').appendChild(feedback);
+            setTimeout(() => feedback.remove(), 1500);
+        }
+
+        function updateProgress() {
+            const progress = ((currentRound) / gameData.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Раунд ${currentRound} из ${gameData.length}`;
+        }
+
+        function renderGameRound() {
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = '';
+
+            if (currentRound >= gameData.length) {
+                showResults();
+                return;
+            }
+
+            const round = gameData[currentRound];
+            
+            const html = `
+                <div class="question">
+                    <div class="question-text">${round.question}</div>
+                    <div class="word-display">${round.word}</div>
+                </div>
+                <div class="options-grid" id="optionsGrid">
+                    ${round.options.map((opt, idx) => `
+                        <button class="option-btn" data-index="${idx}" data-correct="${opt.correct}">
+                            ${opt.text}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            
+            gameArea.innerHTML = html;
+
+            const buttons = gameArea.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    handleAnswer(this);
+                });
+            });
+        }
+
+        function handleAnswer(btn) {
+            if (gameEnded) return;
+
+            const isCorrect = btn.dataset.correct === 'true';
+            const allBtns = document.querySelectorAll('.option-btn');
+            
+            allBtns.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                playCorrectSound();
+                correctAnswers++;
+                showFeedback('Правильно! ✨');
+            } else {
+                btn.classList.add('incorrect');
+                playIncorrectSound();
+                showFeedback('Попробуй ещё раз! 💪');
+                
+                const correctBtn = Array.from(allBtns).find(b => b.dataset.correct === 'true');
+                if (correctBtn) {
+                    correctBtn.classList.add('correct');
+                }
+            }
+
+            setTimeout(() => {
+                currentRound++;
+                updateProgress();
+                renderGameRound();
+            }, 1000);
+        }
+
+        function showResults() {
+            gameEnded = true;
+            createConfetti();
+            playCorrectSound();
+
+            const gameArea = document.getElementById('gameArea');
+            const percentage = Math.round((correctAnswers / gameData.length) * 100);
+            const message = percentage === 100 ? 'Идеально!' : 
+                           percentage >= 80 ? 'Отлично!' : 
+                           percentage >= 60 ? 'Хорошо!' : 'Молодец!';
+
+            const html = `
+                <div class="results-screen">
+                    <div class="results-title">Камила, игра завершена!</div>
+                    <div class="results-emoji">🏆</div>
+                    <div class="results-score">${correctAnswers} из ${gameData.length}</div>
+                    <div class="results-text">${message}</div>
+                    <div class="results-text" style="font-size: 18px;">Результат: ${percentage}%</div>
+                    <button class="restart-btn" onclick="location.reload()">Играть ещё раз 🎮</button>
+                </div>
+            `;
+
+            gameArea.innerHTML = html;
+        }
+
+        // Initialize
+        updateProgress();
+        renderGameRound();
+    </script>
+</body>
+</html>
+```
