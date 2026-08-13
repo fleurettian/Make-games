@@ -1,0 +1,998 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Грамматическая Гонка - Учимся с Камилой!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 15px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            background: #f0f4ff;
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .game-screen {
+            display: none;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        .menu-screen {
+            text-align: center;
+        }
+
+        .menu-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Comic Sans MS', cursive;
+        }
+
+        .menu-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu-button:active {
+            transform: scale(0.95);
+        }
+
+        /* GAME 1: RACE */
+        .race-game {
+            background: linear-gradient(180deg, #87ceeb 0%, #e0f6ff 100%);
+            border-radius: 15px;
+            padding: 15px;
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .race-track {
+            position: relative;
+            height: 80px;
+            background: linear-gradient(90deg, #90EE90 0%, #98FB98 100%);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 3px solid #228B22;
+            overflow: hidden;
+        }
+
+        .character {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            bottom: 15px;
+            left: 10px;
+            font-size: 40px;
+            animation: bounce 0.6s infinite;
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .obstacle {
+            position: absolute;
+            height: 60px;
+            background: #FFD700;
+            border: 3px solid #FFA500;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+            top: 10px;
+            overflow: hidden;
+        }
+
+        .gates {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .gate {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #FF6B6B 0%, #ee5a52 100%);
+            border: 3px solid #c92a2a;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            font-size: 14px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gate:active {
+            transform: scale(0.95);
+        }
+
+        .gate.correct {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            border-color: #2e7d32;
+        }
+
+        .gate.wrong {
+            background: linear-gradient(135deg, #FF6B6B 0%, #ee5a52 100%);
+            border-color: #c92a2a;
+        }
+
+        .lives {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .heart {
+            font-size: 30px;
+        }
+
+        .current-word {
+            background: #FFF9E6;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 2px solid #FFD700;
+        }
+
+        .current-word-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .current-word-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* GAME 2: CRANE */
+        .crane-game {
+            background: linear-gradient(180deg, #87ceeb 0%, #e0f6ff 100%);
+            border-radius: 15px;
+            padding: 15px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .crane {
+            position: relative;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .crane-arm {
+            position: absolute;
+            width: 4px;
+            height: 120px;
+            background: #666;
+            left: 50%;
+            top: 0;
+            transform: translateX(-2px);
+        }
+
+        .crane-block {
+            position: absolute;
+            width: 60px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF6B6B 0%, #ee5a52 100%);
+            border: 3px solid #c92a2a;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            top: 0;
+            left: 50%;
+            transform: translateX(-30px);
+            font-size: 12px;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .crane-block.falling {
+            animation: fall 1s ease-in forwards;
+        }
+
+        @keyframes fall {
+            to {
+                top: 160px;
+                opacity: 0.5;
+            }
+        }
+
+        .platform {
+            position: relative;
+            height: 40px;
+            background: linear-gradient(90deg, #90EE90 0%, #98FB98 100%);
+            border: 3px solid #228B22;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .moving-block {
+            position: absolute;
+            padding: 8px 15px;
+            background: #FFD700;
+            border: 2px solid #FFA500;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .tower {
+            height: 200px;
+            background: white;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin: 20px 0;
+            position: relative;
+            min-height: 100px;
+        }
+
+        .tower-block {
+            width: 80%;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 2px solid #5a67d8;
+            border-radius: 5px;
+            margin: 2px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        /* GAME 3: BUBBLE SHOOTER */
+        .bubble-game {
+            background: linear-gradient(180deg, #87ceeb 0%, #e0f6ff 100%);
+            border-radius: 15px;
+            padding: 15px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .bubble-field {
+            position: relative;
+            height: 350px;
+            background: linear-gradient(180deg, #b3d9ff 0%, #e0f6ff 100%);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            user-select: none;
+            text-align: center;
+            padding: 5px;
+            transition: transform 0.1s;
+        }
+
+        .bubble:active {
+            transform: scale(0.95);
+        }
+
+        .bubble.correct {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            border: 3px solid #2e7d32;
+            color: white;
+        }
+
+        .bubble.incorrect {
+            background: linear-gradient(135deg, #FF6B6B 0%, #ee5a52 100%);
+            border: 3px solid #c92a2a;
+            color: white;
+        }
+
+        .bubble.angry {
+            animation: angry 0.3s infinite;
+        }
+
+        @keyframes angry {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            z-index: 1000;
+            pointer-events: none;
+            animation: float-up 1s ease-out forwards;
+        }
+
+        @keyframes float-up {
+            to {
+                transform: translate(-50%, -100px);
+                opacity: 0;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Comic Sans MS', cursive;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+
+        .btn-secondary {
+            background: #FF6B6B;
+            color: white;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.95);
+        }
+
+        .game-over-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+            display: none;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-over-screen.active {
+            display: flex;
+        }
+
+        .game-over-title {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .game-over-score {
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+            border-radius: 15px;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .task-description {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .task-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .task-text {
+            color: #333;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+                border-radius: 20px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .current-word-text {
+                font-size: 28px;
+            }
+
+            .gate {
+                font-size: 12px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Грамматическая Гонка</h1>
+            <p>Привет, Камила! Учимся различать части речи!</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">✅ Правильно</div>
+                <div class="score-value" id="correct">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">⭐ Уровень</div>
+                <div class="score-value" id="level">1</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">❌ Ошибки</div>
+                <div class="score-value" id="wrong">0</div>
+            </div>
+        </div>
+
+        <!-- MENU SCREEN -->
+        <div class="menu-screen" id="menuScreen">
+            <h2 style="margin-bottom: 20px; color: #667eea;">Выбери игру:</h2>
+            <button class="menu-button" onclick="startGame('race')">
+                🏃‍♀️ Грамматическая гонка<br>
+                <small>(Выбери правильные ворота)</small>
+            </button>
+            <button class="menu-button" onclick="startGame('crane')">
+                🏗️ Строитель башни<br>
+                <small>(Собирай слова)</small>
+            </button>
+            <button class="menu-button" onclick="startGame('bubble')">
+                🫧 Охотник на ошибки<br>
+                <small>(Лопай только ошибки)</small>
+            </button>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">📚 Что сегодня учим?</h3>
+                <div class="task-description">
+                    <div class="task-text">
+                        ✨ <strong>Согласование глаголов</strong> с существительными по числу
+                        <br>Пример: <strong>птица летит</strong> (ед.ч), <strong>птицы летят</strong> (мн.ч)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RACE GAME -->
+        <div class="game-screen" id="raceScreen">
+            <div class="race-game">
+                <div class="lives" id="raceLives"></div>
+                <div class="current-word">
+                    <div class="current-word-label">Какой глагол выбрать?</div>
+                    <div class="current-word-text" id="raceWord"></div>
+                </div>
+                <div class="race-track">
+                    <div class="character">🐰</div>
+                    <div class="obstacle" id="obstacle"></div>
+                </div>
+                <div class="gates" id="raceGates"></div>
+                <button class="btn btn-secondary" onclick="backToMenu()">← Назад</button>
+            </div>
+        </div>
+
+        <!-- CRANE GAME -->
+        <div class="game-screen" id="craneScreen">
+            <div class="crane-game">
+                <div class="lives" id="craneLives"></div>
+                <div class="task-description">
+                    <div class="task-text">Когда блок падает точно на нужное слово — башня растёт! ⬆️</div>
+                </div>
+                <div class="crane">
+                    <div class="crane-arm"></div>
+                    <div class="crane-block" id="craneBlock"></div>
+                </div>
+                <div class="platform" id="platform"></div>
+                <div style="text-align: center; margin-bottom: 15px; font-weight: bold; color: #667eea;">
+                    Нажми на нужное слово снизу!
+                </div>
+                <div class="tower" id="tower"></div>
+                <button class="btn btn-secondary" onclick="backToMenu()">← Назад</button>
+            </div>
+        </div>
+
+        <!-- BUBBLE GAME -->
+        <div class="game-screen" id="bubbleScreen">
+            <div class="bubble-game">
+                <div class="lives" id="bubbleLives"></div>
+                <div class="task-description">
+                    <div class="task-text">🫧 Лопни только НЕПРАВИЛЬНЫЕ пары слов! Правильные оставь в покое.</div>
+                </div>
+                <div class="bubble-field" id="bubbleField"></div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <strong id="bubbleCounter" style="color: #667eea;"></strong>
+                </div>
+                <button class="btn btn-secondary" onclick="backToMenu()">← Назад</button>
+            </div>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-over-screen" id="gameOverScreen">
+            <div class="game-over-title" id="gameOverTitle">Отлично! 🎉</div>
+            <div class="game-over-score">
+                Ты ответил правильно: <span id="gameOverScore">0</span>%
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
+            </div>
+            <button class="btn btn-primary" onclick="backToMenu()">Вернуться в меню</button>
+            <button class="btn btn-primary" style="margin-top: 10px;" onclick="restartGame()">Играть ещё раз</button>
+        </div>
+    </div>
+
+    <script>
+        let currentGame = null;
+        let score = { correct: 0, wrong: 0, level: 1 };
+        let gameData = {
+            race: {
+                lives: 3,
+                questions: [
+                    { noun: 'Облако', forms: ['плыл', 'плыла', 'плыло'], correct: 'плыло' },
+                    { noun: 'Дерево', forms: ['растёт', 'растут', 'растём'], correct: 'растёт' },
+                    { noun: 'Деревья', forms: ['растёт', 'растут', 'растём'], correct: 'растут' },
+                    { noun: 'Кот', forms: ['спит', 'спят', 'спим'], correct: 'спит' },
+                    { noun: 'Кошки', forms: ['спит', 'спят', 'спим'], correct: 'спят' },
+                    { noun: 'Солнце', forms: ['светит', 'светят', 'светим'], correct: 'светит' },
+                    { noun: 'Звёзды', forms: ['светит', 'светят', 'светим'], correct: 'светят' },
+                    { noun: 'Река', forms: ['журчит', 'журчат', 'журчу'], correct: 'журчит' },
+                    { noun: 'Ручьи', forms: ['журчит', 'журчат', 'журчу'], correct: 'журчат' }
+                ],
+                currentQuestion: 0,
+                currentLives: 3
+            },
+            crane: {
+                lives: 3,
+                questions: [
+                    { verb: 'летит', options: ['пчела', 'пчёлы', 'пчелу'], correct: 'пчела' },
+                    { verb: 'летят', options: ['пчела', 'пчёлы', 'ветер'], correct: 'пчёлы' },
+                    { verb: 'растёт', options: ['цветок', 'цветы', 'вода'], correct: 'цветок' },
+                    { verb: 'растут', options: ['цветок', 'цветы', 'солнце'], correct: 'цветы' },
+                    { verb: 'светит', options: ['звёзды', 'луна', 'облако'], correct: 'луна' },
+                    { verb: 'светят', options: ['луна', 'звёзды', 'тучи'], correct: 'звёзды' },
+                    { verb: 'бежит', options: ['волк', 'волки', 'лес'], correct: 'волк' },
+                    { verb: 'бегут', options: ['волк', 'волки', 'дорога'], correct: 'волки' }
+                ],
+                currentQuestion: 0,
+                currentLives: 3
+            },
+            bubble: {
+                lives: 3,
+                pairs: [
+                    { text: 'дети играют', correct: true },
+                    { text: 'птица летит', correct: true },
+                    { text: 'птицы летит', correct: false },
+                    { text: 'солнце светит', correct: true },
+                    { text: 'солнце светят', correct: false },
+                    { text: 'ручей журчит', correct: true },
+                    { text: 'ручьи журчит', correct: false },
+                    { text: 'кошка спит', correct: true },
+                    { text: 'кошки спят', correct: true },
+                    { text: 'кот спят', correct: false },
+                    { text: 'дождь падает', correct: true },
+                    { text: 'дождь падают', correct: false }
+                ],
+                currentLives: 3,
+                popped: 0,
+                total: 0
+            }
+        };
+
+        function updateScore() {
+            document.getElementById('correct').textContent = score.correct;
+            document.getElementById('wrong').textContent = score.wrong;
+            document.getElementById('level').textContent = score.level;
+        }
+
+        function backToMenu() {
+            document.querySelectorAll('.game-screen, .game-over-screen').forEach(el => el.classList.remove('active'));
+            document.getElementById('menuScreen').style.display = 'block';
+        }
+
+        function startGame(game) {
+            currentGame = game;
+            document.getElementById('menuScreen').style.display = 'none';
+            document.querySelectorAll('.game-screen, .game-over-screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(game === 'race' ? 'raceScreen' : game === 'crane' ? 'craneScreen' : 'bubbleScreen').classList.add('active');
+            
+            if (game === 'race') initRaceGame();
+            else if (game === 'crane') initCraneGame();
+            else if (game === 'bubble') initBubbleGame();
+        }
+
+        function restartGame() {
+            gameData.race.currentQuestion = 0;
+            gameData.race.currentLives = 3;
+            gameData.crane.currentQuestion = 0;
+            gameData.crane.currentLives = 3;
+            gameData.bubble.currentLives = 3;
+            gameData.bubble.popped = 0;
+            score.correct = 0;
+            score.wrong = 0;
+            updateScore();
+            startGame(currentGame);
+        }
+
+        // RACE GAME
+        function initRaceGame() {
+            updateScore();
+            renderRaceQuestion();
+        }
+
+        function renderRaceQuestion() {
+            const data = gameData.race;
+            if (data.currentQuestion >= data.questions.length) {
+                endGame('race', (score.correct / (score.correct + score.wrong)) * 100);
+                return;
+            }
+
+            const q = data.questions[data.currentQuestion];
+            document.getElementById('raceWord').textContent = q.noun;
+            document.getElementById('obstacle').textContent = q.noun;
+            
+            renderRaceLives();
+            renderRaceGates(q);
+        }
+
+        function renderRaceLives() {
+            const lives = gameData.race.currentLives;
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                html += i < lives ? '❤️' : '🖤';
+            }
+            document.getElementById('raceLives').innerHTML = '<div style="font-size: 30px;">' + html + '</div>';
+        }
+
+        function renderRaceGates(q) {
+            const shuffled = [...q.forms].sort(() => Math.random() - 0.5);
+            document.getElementById('raceGates').innerHTML = shuffled.map(form => `
+                <div class="gate" onclick="raceAnswer('${form}', '${q.correct}')" style="min-width: 70px;">
+                    ${form}
+                </div>
+            `).join('');
+        }
+
+        function raceAnswer(selected, correct) {
+            if (selected === correct) {
+                score.correct++;
+                showFeedback('✅');
+                setTimeout(() => {
+                    gameData.race.currentQuestion++;
+                    renderRaceQuestion();
+                }, 500);
+            } else {
+                score.wrong++;
+                gameData.race.currentLives--;
+                showFeedback('❌');
+                if (gameData.race.currentLives <= 0) {
+                    endGame('race', (score.correct / (score.correct + score.wrong)) * 100);
+                } else {
+                    setTimeout(() => renderRaceQuestion(), 500);
+                }
+            }
+            updateScore();
+        }
+
+        // CRANE GAME
+        function initCraneGame() {
+            updateScore();
+            renderCraneQuestion();
+        }
+
+        function renderCraneQuestion() {
+            const data = gameData.crane;
+            if (data.currentQuestion >= data.questions.length) {
+                endGame('crane', (score.correct / (score.correct + score.wrong)) * 100);
+                return;
+            }
+
+            const q = data.questions[data.currentQuestion];
+            document.getElementById('craneBlock').textContent = q.verb;
+            
+            renderCraneLives();
+            renderPlatform(q);
+            renderTower();
+        }
+
+        function renderCraneLives() {
+            const lives = gameData.crane.currentLives;
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                html += i < lives ? '❤️' : '🖤';
+            }
+            document.getElementById('craneLives').innerHTML = '<div style="font-size: 30px;">' + html + '</div>';
+        }
+
+        function renderPlatform(q) {
+            const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+            const platform = document.getElementById('platform');
+            platform.innerHTML = shuffled.map(opt => `
+                <div class="moving-block" onclick="craneAnswer('${opt}', '${q.correct}')" style="left: ${Math.random() * 200}px;">
+                    ${opt}
+                </div>
+            `).join('');
+        }
+
+        function renderTower() {
+            const tower = document.getElementById('tower');
+            const correct = score.correct;
+            let html = '';
+            for (let i = 0; i < Math.max(correct - score.wrong, 0); i++) {
+                html = '<div class="tower-block">✅ Уровень ' + (i + 1) + '</div>' + html;
+            }
+            tower.innerHTML = html || '<div style="color: #ccc; font-size: 14px;">Начни собирать башню!</div>';
+        }
+
+        function craneAnswer(selected, correct) {
+            const block = document.getElementById('craneBlock');
+            block.classList.add('falling');
+            
+            if (selected === correct) {
+                score.correct++;
+                showFeedback('✅');
+                setTimeout(() => {
+                    gameData.crane.currentQuestion++;
+                    block.classList.remove('falling');
+                    renderCraneQuestion();
+                }, 800);
+            } else {
+                score.wrong++;
+                gameData.crane.currentLives--;
+                showFeedback('❌');
+                setTimeout(() => {
+                    block.classList.remove('falling');
+                    if (gameData.crane.currentLives <= 0) {
+                        endGame('crane', (score.correct / (score.correct + score.wrong)) * 100);
+                    } else {
+                        renderCraneQuestion();
+                    }
+                }, 800);
+            }
+            updateScore();
+        }
+
+        // BUBBLE GAME
+        function initBubbleGame() {
+            updateScore();
+            gameData.bubble.popped = 0;
+            gameData.bubble.total = gameData.bubble.pairs.length;
+            renderBubbles();
+        }
+
+        function renderBubbles() {
+            const field = document.getElementById('bubbleField');
+            field.innerHTML = '';
+            
+            const shuffled = [...gameData.bubble.pairs].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach((pair, idx) => {
+                const bubble = document.createElement('div');
+                const size = 60 + Math.random() * 40;
+                const x = Math.random() * (field.offsetWidth - size);
+                const y = Math.random() * (field.offsetHeight - size);
+                
+                bubble.className = `bubble ${pair.correct ? 'correct' : 'incorrect'}`;
+                bubble.textContent = pair.text;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = x + 'px';
+                bubble.style.top = y + 'px';
+                bubble.style.lineHeight = '1.2';
+                bubble.style.fontSize = (size > 80 ? '12px' : '10px');
+                bubble.dataset.correct = pair.correct;
+                bubble.dataset.idx = idx;
+                
+                bubble.onclick = () => bubbleClick(bubble, pair.correct);
+                field.appendChild(bubble);
+            });
+
+            updateBubbleCounter();
+        }
+
+        function bubbleClick(bubble, isCorrect) {
+            if (isCorrect) {
+                // Нельзя лопать правильные
+                score.wrong++;
+                showFeedback('❌ Это правильно!');
+                bubble.classList.add('angry');
+                setTimeout(() => bubble.classList.remove('angry'), 600);
+            } else {
+                // Нужно лопать неправильные
+                score.correct++;
+                showFeedback('✅');
+                bubble.remove();
+                gameData.bubble.popped++;
+            }
+            updateScore();
+            updateBubbleCounter();
+
+            if (gameData.bubble.popped >= gameData.bubble.pairs.filter(p => !p.correct).length) {
+                setTimeout(() => {
+                    const totalAttempts = score.correct + score.wrong;
+                    endGame('bubble', (score.correct / totalAttempts) * 100);
+                }, 500);
+            }
+        }
+
+        function updateBubbleCounter() {
+            const remaining = gameData.bubble.pairs.filter(p => !p.correct).length - gameData.bubble.popped;
+            document.getElementById('bubbleCounter').textContent = `Осталось лопнуть: ${Math.max(0, remaining)}`;
+        }
+
+        function showFeedback(emoji) {
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            feedback.textContent = emoji;
+            document.body.appendChild(feedback);
+            setTimeout(() => feedback.remove(), 1000);
+        }
+
+        function endGame(game, percentage) {
+            const title = percentage >= 80 ? '🎉 Отлично!' : percentage >= 60 ? '👍 Хорошо!' : '💪 Продолжай учиться!';
+            document.getElementById('gameOverTitle').textContent = title;
+            document.getElementById('gameOverScore').textContent = Math.round(percentage);
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressFill').textContent = Math.round(percentage) + '%';
+            
+            if (percentage >= 80) {
+                score.level++;
+            }
+            
+            document.getElementById(game === 'race' ? 'raceScreen' : game === 'crane' ? 'craneScreen' : 'bubbleScreen').classList.remove('active');
+            document.getElementById('gameOverScreen').classList.add('active');
+            updateScore();
+        }
+
+        // INIT
+        updateScore();
+    </script>
+</body>
+</html>
+```
