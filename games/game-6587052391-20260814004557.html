@@ -1,0 +1,756 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Школа Грамматики - Игра для Камилы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .user-greeting {
+            font-size: 18px;
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .task-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .task-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .task-title {
+            font-size: 22px;
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .task-number {
+            display: inline-block;
+            background: #ff6b9d;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            line-height: 35px;
+            text-align: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .instruction {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .exercise-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+
+        .exercise-item.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .exercise-item.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .exercise-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 8px;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #764ba2;
+            background: #f0f4ff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .btn-reset {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-reset:active {
+            background: #dee2e6;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        .btn-next:active {
+            transform: scale(0.98);
+        }
+
+        .option-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-option {
+            padding: 12px;
+            background: #e9ecef;
+            color: #333;
+            border: 2px solid #667eea;
+            font-size: 14px;
+        }
+
+        .btn-option.selected {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-option.correct-option {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .btn-option.incorrect-option {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .emoji {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .completion-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .completion-message {
+            font-size: 28px;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .completion-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .stars {
+            font-size: 40px;
+            margin: 20px 0;
+            letter-spacing: 10px;
+        }
+
+        .match-container {
+            display: grid;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .match-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .match-item.completed {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .match-left {
+            flex: 1;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .match-right {
+            flex: 1;
+            background: white;
+            border: 2px dashed #667eea;
+            padding: 8px;
+            border-radius: 5px;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .match-right.filled {
+            background: #e7f3ff;
+            color: #333;
+            font-weight: bold;
+            border-style: solid;
+        }
+
+        .drag-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: grab;
+            user-select: none;
+            font-weight: bold;
+            font-size: 14px;
+            display: inline-block;
+            margin: 5px 5px 5px 0;
+            touch-action: none;
+        }
+
+        .drag-item:active {
+            cursor: grabbing;
+            opacity: 0.8;
+        }
+
+        .dragging {
+            opacity: 0.5;
+        }
+
+        .drag-items-container {
+            background: #f0f4ff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px dashed #667eea;
+            min-height: 50px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            background: #e9ecef;
+            border: 2px solid #667eea;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            .title {
+                font-size: 24px;
+            }
+
+            .task-title {
+                font-size: 18px;
+            }
+
+            .option-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🎓 Школа Грамматики</div>
+            <div class="subtitle">Части речи</div>
+            <div class="user-greeting">Привет, Камила! 👋</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Задание 1: Исправь ошибки -->
+        <div class="task-section active" id="task1">
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                <span class="task-number">1</span>
+                <div class="task-title">Исправь ошибки</div>
+            </div>
+            <div class="instruction">
+                <span class="emoji">✏️</span>Напиши предложения правильно. Помни: глагол должен согласоваться с существительным по числу!
+            </div>
+            
+            <div class="exercise-item">
+                <div class="exercise-text">1. Ветер <strong>(что делают?)</strong> дуют.</div>
+                <input type="text" class="input-field" id="task1_input1" placeholder="Напиши правильно...">
+                <div class="button-group">
+                    <button class="btn-submit" onclick="checkTask1_1()">Проверить</button>
+                    <button class="btn-reset" onclick="resetTask1_1()">Очистить</button>
+                </div>
+                <div class="feedback" id="feedback1_1"></div>
+            </div>
+
+            <div class="exercise-item">
+                <div class="exercise-text">2. Дети <strong>(что делает?)</strong> рисует.</div>
+                <input type="text" class="input-field" id="task1_input2" placeholder="Напиши правильно...">
+                <div class="button-group">
+                    <button class="btn-submit" onclick="checkTask1_2()">Проверить</button>
+                    <button class="btn-reset" onclick="resetTask1_2()">Очистить</button>
+                </div>
+                <div class="feedback" id="feedback1_2"></div>
+            </div>
+
+            <div class="exercise-item">
+                <div class="exercise-text">3. Птицы <strong>(что делает?)</strong> летит.</div>
+                <input type="text" class="input-field" id="task1_input3" placeholder="Напиши правильно...">
+                <div class="button-group">
+                    <button class="btn-submit" onclick="checkTask1_3()">Проверить</button>
+                    <button class="btn-reset" onclick="resetTask1_3()">Очистить</button>
+                </div>
+                <div class="feedback" id="feedback1_3"></div>
+            </div>
+
+            <button class="btn-next" onclick="nextTask()">Дальше →</button>
+        </div>
+
+        <!-- Задание 2: Выбери правильный глагол -->
+        <div class="task-section" id="task2">
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                <span class="task-number">2</span>
+                <div class="task-title">Выбери правильный глагол</div>
+            </div>
+            <div class="instruction">
+                <span class="emoji">🎯</span>Вставь глагол из скобок, согласуя его с существительным. Нажми на правильный ответ!
+            </div>
+
+            <div class="exercise-item">
+                <div class="exercise-text">1. Солнце <strong>_____</strong> ярко.</div>
+                <div class="option-buttons">
+                    <button class="btn-option" onclick="selectOption(this, 'task2_1', 'светит')">светит</button>
+                    <button class="btn-option" onclick="selectOption(this, 'task2_1', 'светят')">светят</button>
+                </div>
+                <div class="feedback" id="feedback2_1"></div>
+            </div>
+
+            <div class="exercise-item">
+                <div class="exercise-text">2. Дождь <strong>_____</strong> с крыши.</div>
+                <div class="option-buttons">
+                    <button class="btn-option" onclick="selectOption(this, 'task2_2', 'капает')">капает</button>
+                    <button class="btn-option" onclick="selectOption(this, 'task2_2', 'капают')">капают</button>
+                </div>
+                <div class="feedback" id="feedback2_2"></div>
+            </div>
+
+            <div class="exercise-item">
+                <div class="exercise-text">3. Кошки <strong>_____</strong> на диване.</div>
+                <div class="option-buttons">
+                    <button class="btn-option" onclick="selectOption(this, 'task2_3', 'спит')">спит</button>
+                    <button class="btn-option" onclick="selectOption(this, 'task2_3', 'спят')">спят</button>
+                </div>
+                <div class="feedback" id="feedback2_3"></div>
+            </div>
+
+            <button class="btn-next" onclick="nextTask()">Дальше →</button>
+        </div>
+
+        <!-- Задание 3: Измени число -->
+        <div class="task-section" id="task3">
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                <span class="task-number">3</span>
+                <div class="task-title">Измени число</div>
+            </div>
+            <div class="instruction">
+                <span class="emoji">🔄</span>Напиши пары по образцу: Мальчик (что делает?) кричит → мальчики (что делают?) кричат.
+            </div>
+
+            <div class="exercise-item" style="background: #e7f3ff; border-color: #667eea;">
+                <div class="exercise-text" style="color: #667eea;"><strong>Образец:</strong></div>
+                <div class="exercise-text" style="color: #667eea;">Мальчик (что делает?) кричит → мальчики (что делают?) кричат</div>
+            </div>
+
+            <div class="exercise-item">
+                <div class="exercise-text">1. Цветок растет →</div>
+                <input type="text" class="input-field" id="task3_input1" placeholder="Напиши ответ...">
+                <div class="button-group">
+                    <button class="btn-submit" onclick="checkTask3_1()">Проверить</button>
+                    <button class="btn-reset" onclick="resetTask3_1()">Очистить</button>
+                </div>
+                <div class="feedback" id="feedback3_1"></div>
+            </div>
+
+            <div class="exercise-item">
+                <div class="exercise-text">2. Пчела летит →</div>
+                <input type="text" class="input-field" id="task3_input2" placeholder="Напиши ответ...">
+                <div class="button-group">
+                    <button class="btn-submit" onclick="checkTask3_2()">Проверить</button>
+                    <button class="btn-reset" onclick="resetTask3_2()">Очистить</button>
+                </div>
+                <div class="feedback" id="feedback3_2"></div>
+            </div>
+
+            <button class="btn-next" onclick="completeGame()">Завершить игру! 🎉</button>
+        </div>
+
+        <!-- Экран завершения -->
+        <div class="task-section" id="completion">
+            <div class="completion-screen">
+                <div class="completion-emoji">🌟</div>
+                <div class="completion-message">Поздравляем, Камила!</div>
+                <div class="completion-text">
+                    Ты отлично справилась с заданиями!<br>
+                    Теперь ты знаешь, как правильно согласовывать глаголы с существительными по числу! ✨
+                </div>
+                <div class="stars">⭐⭐⭐</div>
+                <div class="completion-text">
+                    <strong>Что ты выучила:</strong><br>
+                    ✓ Глаголы изменяются по числам<br>
+                    ✓ Единственное число: один предмет<br>
+                    ✓ Множественное число: много предметов<br>
+                    ✓ Глагол и существительное должны дружить! 💪
+                </div>
+                <button class="btn-next" onclick="location.reload()">Пройти игру ещё раз! 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTask = 1;
+        let completedTasks = 0;
+        let selectedAnswers = {
+            'task2_1': null,
+            'task2_2': null,
+            'task2_3': null
+        };
+
+        const correctAnswers = {
+            'task1_1': ['ветер дует', 'ветер (что делает?) дует'],
+            'task1_2': ['дети рисуют', 'дети (что делают?) рисуют'],
+            'task1_3': ['птицы летят', 'птицы (что делают?) летят'],
+            'task2_1': 'светит',
+            'task2_2': 'капает',
+            'task2_3': 'спят',
+            'task3_1': ['цветки растут', 'цветки (что делают?) растут', 'цветки растут'],
+            'task3_2': ['пчелы летят', 'пчелы (что делают?) летят', 'пчелы летят']
+        };
+
+        function normalizeText(text) {
+            return text.toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+
+        function checkAnswer(userText, correctAnswerArray) {
+            const normalized = normalizeText(userText);
+            return correctAnswerArray.some(correct => normalizeText(correct) === normalized);
+        }
+
+        function checkTask1_1() {
+            const input = document.getElementById('task1_input1').value;
+            const feedback = document.getElementById('feedback1_1');
+            if (checkAnswer(input, correctAnswers['task1_1'])) {
+                feedback.textContent = '✅ Правильно! Ветер (один) - дует (единственное число)';
+                feedback.className = 'feedback show correct';
+                completedTasks++;
+            } else {
+                feedback.textContent = '❌ Не совсем. Попробуй ещё! Подсказка: один ветер - дует';
+                feedback.className = 'feedback show incorrect';
+            }
+            updateProgress();
+        }
+
+        function checkTask1_2() {
+            const input = document.getElementById('task1_input2').value;
+            const feedback = document.getElementById('feedback1_2');
+            if (checkAnswer(input, correctAnswers['task1_2'])) {
+                feedback.textContent = '✅ Правильно! Дети (много) - рисуют (множественное число)';
+                feedback.className = 'feedback show correct';
+                completedTasks++;
+            } else {
+                feedback.textContent = '❌ Не совсем. Попробуй ещё! Подсказка: много детей - рисуют';
+                feedback.className = 'feedback show incorrect';
+            }
+            updateProgress();
+        }
+
+        function checkTask1_3() {
+            const input = document.getElementById('task1_input3').value;
+            const feedback = document.getElementById('feedback1_3');
+            if (checkAnswer(input, correctAnswers['task1_3'])) {
+                feedback.textContent = '✅ Правильно! Птицы (много) - летят (множественное число)';
+                feedback.className = 'feedback show correct';
+                completedTasks++;
+            } else {
+                feedback.textContent = '❌ Не совсем. Попробуй ещё! Подсказка: много птиц - летят';
+                feedback.className = 'feedback show incorrect';
+            }
+            updateProgress();
+        }
+
+        function resetTask1_1() {
+            document.getElementById('task1_input1').value = '';
+            document.getElementById('feedback1_1').className = 'feedback';
+        }
+
+        function resetTask1_2() {
+            document.getElementById('task1_input2').value = '';
+            document.getElementById('feedback1_2').className = 'feedback';
+        }
+
+        function resetTask1_3() {
+            document.getElementById('task1_input3').value = '';
+            document.getElementById('feedback1_3').className = 'feedback';
+        }
+
+        function selectOption(button, taskId, value) {
+            const feedback = document.getElementById('feedback' + taskId);
+            const parent = button.parentElement;
+            
+            // Убираем предыдущую выбор
+            parent.querySelectorAll('.btn-option').forEach(btn => {
+                btn.classList.remove('selected', 'correct-option', 'incorrect-option');
+            });
+
+            // Проверяем ответ
+            if (value === correctAnswers[taskId]) {
+                button.classList.add('selected', 'correct-option');
+                feedback.textContent = '✅ Правильно! Отличный выбор!';
+                feedback.className = 'feedback show correct';
+                selectedAnswers[taskId] = true;
+                completedTasks++;
+            } else {
+                button.classList.add('selected', 'incorrect-option');
+                feedback.textContent = '❌ Ошибка! Попробуй ещё раз!';
+                feedback.className = 'feedback show incorrect';
+                selectedAnswers[taskId] = false;
+            }
+            updateProgress();
+        }
+
+        function checkTask3_1() {
+            const input = document.getElementById('task3_input1').value;
+            const feedback = document.getElementById('feedback3_1');
+            if (checkAnswer(input, correctAnswers['task3_1'])) {
+                feedback.textContent = '✅ Правильно! Цветки (много) растят (множественное число)';
+                feedback.className = 'feedback show correct';
+                completedTasks++;
+            } else {
+                feedback.textContent = '❌ Не совсем. Подсказка: много цветков - растут';
+                feedback.className = 'feedback show incorrect';
+            }
+            updateProgress();
+        }
+
+        function checkTask3_2() {
+            const input = document.getElementById('task3_input2').value;
+            const feedback = document.getElementById('feedback3_2');
+            if (checkAnswer(input, correctAnswers['task3_2'])) {
+                feedback.textContent = '✅ Правильно! Пчелы (много) летят (множественное число)';
+                feedback.className = 'feedback show correct';
+                completedTasks++;
+            } else {
+                feedback.textContent = '❌ Не совсем. Подсказка: много пчёл - летят';
+                feedback.className = 'feedback show incorrect';
+            }
+            updateProgress();
+        }
+
+        function resetTask3_1() {
+            document.getElementById('task3_input1').value = '';
+            document.getElementById('feedback3_1').className = 'feedback';
+        }
+
+        function resetTask3_2() {
+            document.getElementById('task3_input2').value = '';
+            document.getElementById('feedback3_2').className = 'feedback';
+        }
+
+        function updateProgress() {
+            const progress = (completedTasks / 8) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextTask() {
+            document.getElementById('task' + currentTask).classList.remove('active');
+            currentTask++;
+            if (currentTask <= 3) {
+                document.getElementById('task' + currentTask).classList.add('active');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function completeGame() {
+            document.getElementById('task3').classList.remove('active');
+            document.getElementById('completion').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Инициализация
+        updateProgress();
+    </script>
+</body>
+</html>
+```
